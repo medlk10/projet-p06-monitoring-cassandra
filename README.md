@@ -59,13 +59,12 @@ dashboard.py    Tableau de bord Streamlit
 database/       Schema Cassandra et requetes CQL principales
 scripts/        Initialisation de la base et generation des donnees
 tests/          Tests unitaires
-docker-compose.yml  Cassandra 4.1 en conteneur
 ```
 
 ## Installation sur Mac
 
-Prerequis : Python 3.10 ou plus recent, et Cassandra demarre
-(voir les deux possibilites ci-dessous).
+Prerequis : Python 3.10 ou plus recent, et Apache Cassandra demarre
+dans la machine virtuelle Ubuntu.
 
 ```bash
 cd projet-p06-monitoring
@@ -74,21 +73,28 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### Possibilite 1 : Cassandra avec Docker
+### Cassandra dans la machine virtuelle Ubuntu
 
-Si Docker Desktop est deja installe :
+Demarrer la machine virtuelle Ubuntu, puis Cassandra dans la VM :
 
 ```bash
-docker compose up -d
+cd ~/apache-cassandra-4.1.12
+bin/cassandra
+bin/cqlsh -e "SELECT release_version FROM system.local;"
 ```
 
-Attendre environ une minute, le temps que Cassandra demarre.
+Depuis le poste de developpement, ouvrir un tunnel SSH vers le port
+9042 de la VM (laisser ce terminal ouvert) :
 
-### Possibilite 2 : Cassandra deja installe
+```bash
+ssh -p 2222 -L 19042:127.0.0.1:9042 med@localhost
+```
 
-Demarrer Cassandra normalement, par exemple dans la machine virtuelle
-Ubuntu, avec le port 9042 accessible depuis le Mac. Si le projet tourne
-dans la meme machine que Cassandra, aucune configuration n'est necessaire.
+Puis indiquer au projet le port du tunnel :
+
+```bash
+export CASSANDRA_PORT=19042
+```
 
 Par defaut le projet cherche Cassandra sur `127.0.0.1:9042`. Pour une
 autre adresse :
@@ -165,14 +171,9 @@ sur les 5 applications, les statistiques et la detection des alertes.
 
 ## Arret
 
-`Ctrl+C` dans les deux terminaux. Avec Docker :
-
-```bash
-docker compose down
-```
-
-Les donnees Cassandra sont conservees dans le volume Docker.
-`docker compose down -v` les supprime.
+`Ctrl+C` dans les terminaux de l'API et du tableau de bord, puis fermer
+le tunnel SSH. Les donnees restent conservees dans Cassandra, dans la
+machine virtuelle.
 
 ## Problemes frequents
 
